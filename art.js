@@ -244,17 +244,37 @@ const body=sprite('...KBBbbCCbbBBK/...KbCbBbbcCbBKK/..KBCbBbCCCbBbcbK/..KBbbKbCC
 const boot=sprite('KbbbBK/KBBBKK/KooOoK/KoloookK/KlOOoooK/KKKKKKKK'.replace('k','o'));
 const slime=sprite('....KK.........KK/...KVK.........KVK/...KPVK.KKKKK.KPVK/...KVVmKVVVVVKmvVK/..KmvvVPPPPVVVvvmK/..KmvVPPPVPVVVvvvK/.KmvVPPVVVVVVVVvvvK/.KvVVPVVVVVVVVVVvvK/KmvVVVKKVVVVVKKVVvvK/KvvVVKWKKVVVKWKKVvvK/KvvVVKKKKVVVKKKKVvmK/KvvvVKKgKVVVKKgKVvmK/KmvPVVKKVVVVVKKVPPmK/KmmvvvvvvKKKvvvvvmmK/.KDmmvvvvvvvvvvmmmDK/.KDDmmmmmmmmmmmmmDDK/..KKKKKKKKKKKKKKKKK');
 const heart=sprite('..KKK...KKK../.KRRrK.KRRrK./KRWWRrKRrrrhK/KRWRRrrr rrrhK/KRRRrrrrrrrhK/KRrrrrrrrrrhK/.KrrrrrrrrhK./..KrrrrrrhK../...KrrrrhK.../....KrrhK..../.....KhK...../......K......'.replace(' ','r'));
-function hero(x,y,dir=1,walk=false,air=false,slash=0,size=1){
+
+const portraits=[head,
+ sprite('....KKK.........KKK/...KCKK....KKKKCgK/...KCCKKKKKCCCCCK/...KCCCCCCccCCCcCK/..KCCcccccccccCCCK/..KCCcCCCCCCCCCBBK/.KCCCBBCCCCCCBBBBBK/.KCCBBKKKKKKKKKKBBK/KCCBBKKKKKKKKKKKKBBK/KCCBKKKKKcKKKKcKKKBK/KCBBKKKKKcKKKKcKKKBK/.KBBKKKKKcKKKKcKKKK/..KBBKCCCCCCCCCCCK/...KBBbCCCCCCCCCcK/...KBBBBBBBBBBBbK/....KKCCCCCCCCKK/......KKKKKKKK'),
+ sprite('........KKKKKK/.......KrRRaRRKK/......KrRKKKKRRK/....KKKgKK..KhrK/...KgggagggKKKhK/..KgwwwggggaaKKK/.KgwwaggggggggaKK/.KggaggaaagaaaaaK/.KaaaggaagggggggaK/.KooaaKKKKKKKKKKaK/.KooaaKKKWKKKKWKaK/.KooaaKKKgKKKKgKaK/.KooaaggggagagggK/..KooaagggagagaK/...KKhrRrrrrrrK/....KKhhhhhhhK/......KKKKKKK'),
+ sprite('.....KKKKKKKK/....KPVVVVVVVKK/...KPVVvKKKvvVKK/...KVVvK..KKvvmKK/..KPPVVvKKKKvvmVK/..KPVVvvvvvvmmmVK/.KPVVvmmmvvvmmmVmK/.KPVvmVVVVVVVVvvvK/KPVvVPPPPPPPPPvvvVK/KVvVVPVVVgVVVVVVvvK/KvVvKKKKKKKKKKKKmmK/KvmKppppcKKKKcppKDK/.KmKppppcKKKKcppKK/..KmKppppppppppKK/...KvvVVVVVVVVVK/....KmmvvvvvvvK/.....KKKKKKKKK')];
+function recolor(source,pairs){
+ return surface(source.width,source.height,()=>{
+ blit(source,0,0);
+ let img=c.getImageData(0,0,source.width,source.height),a=img.data;
+ for(let i=0;i<a.length;i+=4){
+ let color=pairs[(a[i]<<16)+(a[i+1]<<8)+a[i+2]];
+ if(color){a[i]=color>>16;a[i+1]=(color>>8)&255;a[i+2]=color&255}
+ }
+ c.putImageData(img,0,0)
+ })
+}
+const dyes=[null,[0x13514b,0x0c9264,0x36d575,0xbaff84],[0x632538,0xbf3025,0xff7044,0xffcd56],[0x342355,0x672ab7,0xb84cee,0xf7a3ff]];
+function costume(s,i){return !i?s:recolor(s,Object.fromEntries([0x142766,0x1752bd,0x21a7f7,0x6ceafe].map((col,j)=>[col,dyes[i][j]])))}
+portraits[1]=costume(portraits[1],1);
+const tunics=dyes.map((_,i)=>costume(body,i)),boots=dyes.map((_,i)=>costume(boot,i));
+function hero(x,y,dir=1,walk=false,air=false,slash=0,size=1,id=selected){
  c.save();c.translate(round(x),round(y));c.scale(dir*size,size);
  let b=walk?round(abs(sin(t*16))*2):round(sin(t*3)*.6);
  for(let d of [-1,1]){
  let step=air?d*3:walk?round(sin(t*16)*4*d):0;
- blit(boot,d*4-4+step,-6-(air&&d===-1?3:walk&&step<-2?2:0))
+ blit(boots[id],d*4-4+step,-6-(air&&d===-1?3:walk&&step<-2?2:0))
  }
- c.translate(0,-b);blit(body,-10,-14);
- for(let i=0;i<12;i++){let q=-14+sin(t*6-i*.48)*1.3+i*.2;box(-8-i,q,1,5,ink);box(-8-i,q+1,1,3,'#1155c9');box(-8-i,q+1,1,1,'#31c4f6')}
- blit(head,-11,-28);
- if(!walk&&t%4.1<.11){box(0,-19,1,3,'#ffbc79');box(4,-19,1,3,'#ffbc79')}
+ c.translate(0,-b);blit(tunics[id],-10,-14);
+ for(let i=0;i<12;i++){let q=-14+sin(t*6-i*.48)*1.3+i*.2;box(-8-i,q,1,5,ink);box(-8-i,q+1,1,3,['#1155c9','#16a562','#c43027','#8f2fcc'][id]);box(-8-i,q+1,1,1,heroes[id].color)}
+ blit(portraits[id],-11,-28);
+ if(!id&&!walk&&t%4.1<.11){box(0,-19,1,3,'#ffbc79');box(4,-19,1,3,'#ffbc79')}
  c.translate(7,-9);
  if(slash>0){
  let f=1-slash/.26;c.rotate(-.65+f*2.35);
@@ -332,6 +352,8 @@ function panel(x,y,w,h,col,edge='#6176a0',shade='#19264a'){
 function icon(type,x,y,col=cream){
  c.save();c.translate(round(x),round(y));
  if(type==='start'){for(let i=0;i<7;i++)box(i-3,i-6,1,13-i*2,col)}
+ if(type==='lock'){box(-4,-6,8,8,ink);box(-3,-5,6,6,cream);box(-2,-4,4,5,ink);box(-6,-1,12,9,ink);box(-5,0,10,7,yellow);box(-1,2,2,3,ink)}
+ if(type==='crown'){box(-7,-2,15,8,'#e88832');box(-7,-3,15,6,yellow);for(let a of [-6,0,6]){box(a-1,-6,3,5,yellow);box(a-1,-7,3,2,cream)}box(-1,-1,3,3,'#f34f44')}
  if(type==='cup'){
  box(-5,-6,10,7,yellow);box(-4,1,8,2,'#ffb728');box(-1,3,3,3,yellow);box(-4,6,9,2,yellow);
  for(let a of [-1,1]){box(6*a-1,-5,3,2,yellow);box(a*7,-5,2,5,yellow);box(a*6-1,0,3,2,yellow)}
@@ -360,4 +382,3 @@ function icon(type,x,y,col=cream){
  if(type==='attack'){line(-5,5,6,-6,col,3);line(-6,0,0,6,yellow,2)}
  c.restore()
 }
-

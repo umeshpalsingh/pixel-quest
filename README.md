@@ -1,26 +1,40 @@
 # Pixel Quest
 
-A browser platformer built in vanilla JavaScript with Canvas 2D and Web Audio. Collect coins, dodge or defeat slimes, and reach the portal in each of six procedurally generated stages.
+Open index.html in a modern browser. Keep the three JavaScript files in the same folder. The game needs no packages, build step or internet connection.
 
-## Play locally
+## Modes
 
-Download or clone the repository and open `index.html` in a browser. Keep both JavaScript files beside it. No packages or build step are required.
+**Start Game** begins a six-level platforming run. Collect coins, stomp slimes or strike them at close range, and reach the glowing portal. A flag marks the checkpoint. On even levels the portal leads to a boss arena. Boss encounters begin with four hearts. Losing a life resets your position and clears hazards while preserving the damage dealt to the boss.
+
+**Boss Rush** puts you into all three fights in order with three shared lives. These runs unlock heroes but do not enter the campaign leaderboard.
+
+## Heroes
+
+Pip is available from the start. Defeating a boss in either mode unlocks a new hero. Equip the new hero after the fight or open Heroes on the title screen.
+
+| Level | Boss | How to dodge | Reward |
+| --- | --- | --- | --- |
+| 2 | Moss King | Move off the marked spot and jump over the shockwaves. | Fern can jump a second time in midair. |
+| 4 | Cinderclaw | Jump the charge and watch for a second fireball. | Flint swings faster and deals hits more frequently. |
+| 6 | Nightwing | Stand between the star markers and evade the follow-up dive. | Luna launches a star with each attack. |
+
+## Controls
 
 | Action | Keyboard |
 | --- | --- |
-| Move | Left and right arrows or A and D |
+| Move or browse heroes | Left and right arrows or A and D |
 | Jump | Space, W or up arrow |
-| Attack | X or J |
-| Pause | P or Escape |
-| Toggle audio | M |
+| Attack | Hold X or J |
+| Pause or return | P or Escape |
+| Toggle sound | M |
 | Fullscreen | F |
 
-Touch controls appear on supported devices. You can also jump on a slime to defeat it. The flag marks the checkpoint for the current stage.
+Touch controls appear on supported devices. Scores, unlocked heroes and your selection use local browser storage when available. Keep playing in the same browser at the same file path. Browser settings, clearing site data or moving the game may reset progress.
 
 ## Source
 
-- `index.html` contains the canvas, page styles and controls container.
-- `art.js` draws the sprites, backgrounds, effects and bitmap lettering.
-- `game.js` handles procedural generation, movement, collision detection, audio and menus.
+- index.html provides the canvas and button container.
+- art.js draws character sprites, scenery and the pixel font.
+- encounters.js manages boss fights, hero selection, abilities and unlocks.
+- game.js runs the platforming loop, menus, procedural stages and Web Audio soundtrack.
 
-The leaderboard keeps the top seven runs in browser local storage when available.
